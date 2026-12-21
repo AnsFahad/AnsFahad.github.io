@@ -100,7 +100,7 @@ section { margin-top: 112px; }
 .past h2 { margin-bottom: 28px; }
 .path { position: relative; padding-left: 92px; --accent: #c77f00; }
 .path svg { position: absolute; left: 0; top: 0; overflow: visible; }
-.path li { height: 66px; }
+.path li { height: 66px; } .path li.tall { height: 88px; } .path .did { color: var(--ink); }
 .path h3, .ranks dt { font-size: 18px; line-height: 1.3; font-weight: 600; }
 .path .row { display: flex; justify-content: space-between; gap: 12px; }
 .path .row span { color: var(--muted); font-size: 15px; }
