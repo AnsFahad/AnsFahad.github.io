@@ -29,7 +29,7 @@ section { margin-top: 112px; }
 .name svg { display: block; width: 100%; height: auto; }
 .name canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .name.live .word { visibility: hidden; }
-.reply { min-height: 1.55em; margin-top: 10px; color: var(--live); font-variant-numeric: tabular-nums; }
+.reply { min-height: 1.5em; margin-top: 10px; color: rgb(255 255 255 / 0.55); font-size: 14px; font-variant-numeric: tabular-nums; }
 .intro { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: end; gap: 40px; margin-top: 32px; }
 .role { max-width: 15em; font: 600 40px/1.12 var(--display); letter-spacing: -0.01em; }
 .about { max-width: 54ch; margin-top: 16px; font-size: 18px; color: #cfdeda; }
