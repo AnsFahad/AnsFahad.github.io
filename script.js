@@ -94,7 +94,8 @@ if (title && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
   title.addEventListener("pointermove", (e) => {
     const r = canvas.getBoundingClientRect(), at = (e.clientX - r.left) / r.width;
     if (last) {
-      const dx = e.clientX - last[0], dy = e.clientY - last[1];
+      // Measured as if the name were 1100 pixels wide, so a small name ripples as much as a big one.
+      const zoom = 1100 / r.width, dx = (e.clientX - last[0]) * zoom, dy = (e.clientY - last[1]) * zoom;
       asked ||= e.timeStamp;
       pluck(at, Math.max(-1.5, Math.min(1.5, (dy + Math.sign(dy || -1) * Math.abs(dx) * 0.45) * 0.05)));
     }
