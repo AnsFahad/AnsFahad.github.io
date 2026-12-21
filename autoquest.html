@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AutoQuest, by Abu Fahad Ansari</title>
+  <meta name="description" content="Vision-language-action stack for a robot arm. How it works, why I built it this way, what it achieves and what it cannot do yet.">
+  <link rel="canonical" href="https://ansfahad.github.io/autoquest.html">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://ansfahad.github.io/autoquest.html">
+  <meta property="og:title" content="AutoQuest, by Abu Fahad Ansari">
+  <meta property="og:description" content="Vision-language-action stack for a robot arm.">
+  <meta property="og:image" content="https://ansfahad.github.io/share.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230b3b36'/%3E%3Cpath d='M22 12L44.4 12L44.4 18.6L28.6 18.6L28.6 29.2L42.16 29.2L42.16 35.8L28.6 35.8L28.6 52L22 52z' fill='%23ffb627'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+  <script src="demos.js" defer></script>
+</head>
+<body class="autoquest">
+<header class="hero">
+<div class="page">
+  <nav class="top" aria-label="Site"><a class="home" href="index.html" aria-label="Abu Fahad Ansari, home page"><svg viewBox="0 34 389.28 96" aria-hidden="true"><path d="M0 34L53.76 34L53.76 49.84L15.84 49.84L15.84 75.28L48.38 75.28L48.38 91.12L15.84 91.12L15.84 130L0 130zM57.12 130L85.7 34L105.34 34L133.92 130L116.5 130L109.59 106.82L81.45 106.82L74.54 130zM95.52 59.54L105.35 92.56L85.69 92.56zM148.32 34L164.16 34L164.16 74.08L198.72 74.08L198.72 34L214.56 34L214.56 130L198.72 130L198.72 89.92L164.16 89.92L164.16 130L148.32 130zM228.96 130L257.54 34L277.18 34L305.76 130L288.34 130L281.43 106.82L253.29 106.82L246.38 130zM267.36 59.54L277.19 92.56L257.53 92.56zM320.16 34H341.28A48 48 0 0 1 341.28 130H320.16zM336 49.84V114.16H341.28A32.16 32.16 0 0 0 341.28 49.84z" fill="currentColor" fill-rule="evenodd"/></svg></a><a href="index.html#projects">All projects</a></nav>
+
+  <div class="title">
+    <div>
+      <h1>AutoQuest</h1>
+      <p>Vision-language-action stack for a robot arm</p>
+    </div>
+    <div class="links">
+      <a class="button main" href="https://github.com/AnsFahad/AutoQuest">View the code</a>
+    </div>
+  </div>
+
+  <section class="demo" id="demo">
+    <h2>Draw a path for the arm</h2>
+    <svg class="stage draw" viewBox="0 0 800 400" role="img" aria-label="A robot arm on a table. Draw across this area to give it a path.">
+      <path class="safe" fill="#fff" fill-opacity=".07"/>
+      <path d="M0 340H800" stroke="#fff" stroke-opacity=".6" stroke-width="3"/>
+      <rect x="560" y="300" width="40" height="38" rx="4" fill="#fff" fill-opacity=".45"/>
+      <path class="raw" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2.5" stroke-dasharray="2 7" stroke-linecap="round"/>
+      <path class="clean" fill="none" stroke="var(--live)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <g class="arm" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path d="M96 340H164" stroke-width="14"/><path class="links2" stroke-width="16"/><circle class="tip" r="9" fill="var(--live)" stroke="none"/></g>
+    </svg>
+    <div class="controls"><button class="button main rough">Draw a rough path for me</button></div>
+    <p class="said" role="status">Draw with your mouse or finger. Go wild: shake it, or run it into the table.</p>
+    <p class="note">This runs a small version of the safety check in your browser, on the path you draw. The real one checks moves planned by the trained model.</p>
+  </section>
+</div>
+</header>
+
+  <main class="page">
+
+  <section>
+    <h2>The problem</h2>
+    <p class="lead">A model that turns camera images and words into arm movements can still suggest one that hits the table or jerks the arm. AutoQuest covers the whole path from showing a task to moving the arm, with a safety check before anything moves.</p>
+  </section>
+
+  <section>
+    <h2>How it works</h2>
+    <ol class="flow">
+      <li style="--i: 0"><b>Quest VR</b><span>You show the task with VR controllers</span></li>
+      <li style="--i: 1"><b>Unity</b><span>Records it in simulation, in changing light</span></li>
+      <li style="--i: 2"><b>SmolVLA</b><span>Learns moves from images and words</span></li>
+      <li style="--i: 3"><b>ONNX Runtime</b><span>Runs the trained model without a GPU</span></li>
+      <li class="key" style="--i: 4"><b>Safety filter</b><span>Smooths a risky move or marks it unsafe</span></li>
+      <li style="--i: 5"><b>Arm moves</b><span>An ESP32 drives the arm over Wi-Fi</span></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Why I built it this way</h2>
+    <div class="points">
+      <div><h3>Check every move before sending it</h3><p>Each planned movement is scored for sudden jerks, for leaving the work area and for an unsteady grip. Risky ones are smoothed or marked unsafe.</p></div>
+      <div><h3>Stay safe when the connection drops</h3><p>If good commands stop for 250 ms, the arm holds still. After 2.5 seconds it returns to a safe position.</p></div>
+      <div><h3>Test it without the robot</h3><p>The Python part runs on an ordinary CPU with generated data, so anyone can try it without a headset, a GPU or an arm.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Results</h2>
+    <div class="results">
+      <div class="chart bars"><p>Unsafe paths, CPU test, small fallback policy</p><dl><dt>Raw policy output</dt><dd><span class="bar" style="--share: 1.0" aria-hidden="true"></span>100%</dd><dt>After safety filter</dt><dd class="good"><span class="bar" style="--share: 0.0" aria-hidden="true"></span>0%</dd></dl></div>
+      <dl class="facts">
+        <div><dt>3,995 to 9</dt><dd>m/s³ of average jerk, before and after the safety filter</dd></div>
+        <div><dt>30 times</dt><dd>a second, the measured rate of commands sent to the arm</dd></div>
+        <div><dt>12</dt><dd>automated tests passing</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <figure><img src="autoquest.webp" width="1024" height="494" alt="A simulated scene in Unity with blocks on a table, two of them outlined and labelled by the detector" loading="lazy"><figcaption>The Unity simulation, with detected objects outlined.</figcaption></figure>
+
+  <section>
+    <h2>What it cannot do yet</h2>
+    <ul class="limits">
+      <li>These results come from a CPU test with a small stand-in model trained for one round, not from the full SmolVLA model.</li>
+      <li>There are no published measurements from the physical arm yet.</li>
+    </ul>
+  </section>
+  </main>
+
+<footer>
+  <div class="page">
+    <a href="qwerty.html">Next project: QWERTY</a>
+    <nav aria-label="Contact"><a href="https://drive.google.com/file/d/1eyxDJopOHC9DsTg4Q47BpZaAvSXJ8CPz/view?usp=drivesdk">Resume</a><a href="mailto:abufahad.sts@gmail.com">Email</a></nav>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aura, by Abu Fahad Ansari</title>
+  <meta name="description" content="A voice agent you can interrupt mid-sentence. How it works, why I built it this way, what it achieves and what it cannot do yet.">
+  <link rel="canonical" href="https://ansfahad.github.io/aura.html">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://ansfahad.github.io/aura.html">
+  <meta property="og:title" content="Aura, by Abu Fahad Ansari">
+  <meta property="og:description" content="A voice agent you can interrupt mid-sentence.">
+  <meta property="og:image" content="https://ansfahad.github.io/share.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230b3b36'/%3E%3Cpath d='M22 12L44.4 12L44.4 18.6L28.6 18.6L28.6 29.2L42.16 29.2L42.16 35.8L28.6 35.8L28.6 52L22 52z' fill='%23ffb627'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+  <script src="demos.js" defer></script>
+</head>
+<body class="aura">
+<header class="hero">
+<div class="page">
+  <nav class="top" aria-label="Site"><a class="home" href="index.html" aria-label="Abu Fahad Ansari, home page"><svg viewBox="0 34 389.28 96" aria-hidden="true"><path d="M0 34L53.76 34L53.76 49.84L15.84 49.84L15.84 75.28L48.38 75.28L48.38 91.12L15.84 91.12L15.84 130L0 130zM57.12 130L85.7 34L105.34 34L133.92 130L116.5 130L109.59 106.82L81.45 106.82L74.54 130zM95.52 59.54L105.35 92.56L85.69 92.56zM148.32 34L164.16 34L164.16 74.08L198.72 74.08L198.72 34L214.56 34L214.56 130L198.72 130L198.72 89.92L164.16 89.92L164.16 130L148.32 130zM228.96 130L257.54 34L277.18 34L305.76 130L288.34 130L281.43 106.82L253.29 106.82L246.38 130zM267.36 59.54L277.19 92.56L257.53 92.56zM320.16 34H341.28A48 48 0 0 1 341.28 130H320.16zM336 49.84V114.16H341.28A32.16 32.16 0 0 0 341.28 49.84z" fill="currentColor" fill-rule="evenodd"/></svg></a><a href="index.html#projects">All projects</a></nav>
+
+  <div class="title">
+    <div>
+      <h1>Aura</h1>
+      <p>A voice agent you can interrupt mid-sentence</p>
+    </div>
+    <div class="links">
+      <a class="button main" href="https://github.com/AnsFahad/Aura-Live-Streaming-Voice-Agent">View the code</a>
+    </div>
+  </div>
+
+  <section class="demo" id="demo">
+    <h2>See the difference, in real time</h2>
+    <div class="controls"><button class="button main ask">Ask “Why is the sky blue?”</button><button class="button cut" disabled>Interrupt</button></div>
+    <div class="lanes">
+      <div class="lane"><h3>One stage after another</h3><p class="state">Waiting for your question</p><div class="time"><i></i><b></b></div><p class="words"></p></div>
+      <div class="lane aura-lane"><h3>Aura, clause by clause</h3><p class="state">Waiting for your question</p><div class="time"><i></i><b></b></div><p class="words"></p></div>
+    </div>
+    <p class="said" role="status"></p>
+    <p class="note">This replays Aura’s approximate timings with a written answer. It has no sound and does not use your microphone.</p>
+  </section>
+</div>
+</header>
+
+  <main class="page">
+
+  <section>
+    <h2>The problem</h2>
+    <p class="lead">A voice assistant that listens, then thinks, then speaks keeps you waiting about three seconds. You also cannot cut in when it gets something wrong. Aura does all three at the same time, and stops when you interrupt.</p>
+  </section>
+
+  <section>
+    <h2>How it works</h2>
+    <ol class="flow">
+      <li style="--i: 0"><b>Microphone</b><span>Your voice, sent as a live stream</span></li>
+      <li style="--i: 1"><b>Silero VAD</b><span>Notices when you start and stop speaking</span></li>
+      <li style="--i: 2"><b>Deepgram</b><span>Turns speech into text while you talk</span></li>
+      <li style="--i: 3"><b>Llama 3</b><span>Writes the reply word by word</span></li>
+      <li class="key" style="--i: 4"><b>Clause buffer</b><span>Passes on each clause once it is complete</span></li>
+      <li style="--i: 5"><b>Voice reply</b><span>Cartesia speaks while the rest is written</span></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Why I built it this way</h2>
+    <div class="points">
+      <div><h3>Speak by the clause, not by the answer</h3><p>The reply is split at its punctuation. The first part is spoken while the model is still writing the rest.</p></div>
+      <div><h3>Let people interrupt</h3><p>Speech detection checks every 32 ms of sound. When you talk over Aura, it cancels the reply and clears the audio still waiting to play.</p></div>
+      <div><h3>Remember only what was heard</h3><p>After an interruption, the conversation history is cut back to the words Aura actually said, so the next reply makes sense.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Results</h2>
+    <div class="results">
+      <div class="chart bars"><p>Time to first audio, approximate</p><dl><dt>Stages in sequence</dt><dd><span class="bar" style="--share: 1.0" aria-hidden="true"></span>3,000 ms</dd><dt>Streamed by clause</dt><dd class="good"><span class="bar" style="--share: 0.167" aria-hidden="true"></span>&lt;500 ms</dd></dl></div>
+      <dl class="facts">
+        <div><dt>32 ms</dt><dd>of sound in each check for speech, which runs on the server without an outside service</dd></div>
+        <div><dt>Under 10 ms</dt><dd>to clear the audio waiting to play when you interrupt</dd></div>
+        <div><dt>100</dt><dd>connections at once in the included load test</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section>
+    <h2>What it cannot do yet</h2>
+    <ul class="limits">
+      <li>The timings are approximate. They depend on your network and on three outside services.</li>
+      <li>The load test sends silence, so it measures connections and not 100 real conversations.</li>
+      <li>It needs keys for Groq, Deepgram and Cartesia. Without them it runs as a simulation.</li>
+    </ul>
+  </section>
+  </main>
+
+<footer>
+  <div class="page">
+    <a href="pulsestack.html">Next project: PulseStack CDP</a>
+    <nav aria-label="Contact"><a href="https://drive.google.com/file/d/1eyxDJopOHC9DsTg4Q47BpZaAvSXJ8CPz/view?usp=drivesdk">Resume</a><a href="mailto:abufahad.sts@gmail.com">Email</a></nav>
+  </div>
+</footer>
+</body>
+</html>

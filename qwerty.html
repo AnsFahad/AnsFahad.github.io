@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QWERTY, by Abu Fahad Ansari</title>
+  <meta name="description" content="Find incidents in video by describing them. How it works, why I built it this way, what it achieves and what it cannot do yet.">
+  <link rel="canonical" href="https://ansfahad.github.io/qwerty.html">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://ansfahad.github.io/qwerty.html">
+  <meta property="og:title" content="QWERTY, by Abu Fahad Ansari">
+  <meta property="og:description" content="Find incidents in video by describing them.">
+  <meta property="og:image" content="https://ansfahad.github.io/share.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230b3b36'/%3E%3Cpath d='M22 12L44.4 12L44.4 18.6L28.6 18.6L28.6 29.2L42.16 29.2L42.16 35.8L28.6 35.8L28.6 52L22 52z' fill='%23ffb627'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+  <script src="demos.js" defer></script>
+</head>
+<body class="qwerty">
+<header class="hero">
+<div class="page">
+  <nav class="top" aria-label="Site"><a class="home" href="index.html" aria-label="Abu Fahad Ansari, home page"><svg viewBox="0 34 389.28 96" aria-hidden="true"><path d="M0 34L53.76 34L53.76 49.84L15.84 49.84L15.84 75.28L48.38 75.28L48.38 91.12L15.84 91.12L15.84 130L0 130zM57.12 130L85.7 34L105.34 34L133.92 130L116.5 130L109.59 106.82L81.45 106.82L74.54 130zM95.52 59.54L105.35 92.56L85.69 92.56zM148.32 34L164.16 34L164.16 74.08L198.72 74.08L198.72 34L214.56 34L214.56 130L198.72 130L198.72 89.92L164.16 89.92L164.16 130L148.32 130zM228.96 130L257.54 34L277.18 34L305.76 130L288.34 130L281.43 106.82L253.29 106.82L246.38 130zM267.36 59.54L277.19 92.56L257.53 92.56zM320.16 34H341.28A48 48 0 0 1 341.28 130H320.16zM336 49.84V114.16H341.28A32.16 32.16 0 0 0 341.28 49.84z" fill="currentColor" fill-rule="evenodd"/></svg></a><a href="index.html#projects">All projects</a></nav>
+
+  <div class="title">
+    <div>
+      <h1>QWERTY</h1>
+      <p>Find incidents in video by describing them</p>
+    </div>
+    <div class="links">
+      <a class="button main" href="https://github.com/AnsFahad/QWERTY-Autonomous-Vision-Framework">View the code</a>
+    </div>
+  </div>
+
+  <section class="demo" id="demo">
+    <h2>Search a clip</h2>
+    <form class="controls">
+      <input type="text" aria-label="What to look for in the clip" value="car collision" maxlength="60" autocomplete="off">
+      <button class="button main">Search</button>
+      <button class="button" type="button" data-try="person without a helmet">person without a helmet</button>
+      <button class="button" type="button" data-try="person crossing the road">person crossing the road</button>
+    </form>
+    <svg class="stage" viewBox="0 40 800 340" role="img" aria-label="A drawn street seen from above, with cars, a rider and a person on foot">
+      <path d="M0 100H800V300H680V400H564V300H0z" fill="#fff" fill-opacity=".13"/>
+      <path d="M0 200H800" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-dasharray="26 22"/>
+      <path d="M194 108H246M194 134H246M194 160H246M194 186H246M194 212H246M194 238H246M194 264H246M194 290H246" stroke="#fff" stroke-opacity=".55" stroke-width="12"/>
+      <g class="things"></g>
+    </svg>
+    <div class="track"><span class="found"></span><input type="range" min="0" max="12" step="0.05" value="0" aria-label="Position in the clip, in seconds"></div>
+    <p class="said" role="status"></p>
+    <p class="note">A drawn 12-second clip that knows these three events. The real system reads video with a detector and a vision model.</p>
+  </section>
+</div>
+</header>
+
+  <main class="page">
+
+  <section>
+    <h2>The problem</h2>
+    <p class="lead">Finding one moment in hours of footage usually means watching all of it. With QWERTY you type what you are looking for, such as “car collision” or “person without a helmet”, or show it a photo. It gives you the time of each match.</p>
+  </section>
+
+  <section>
+    <h2>How it works</h2>
+    <ol class="flow">
+      <li style="--i: 0"><b>Video</b><span>A file, a webcam or a live stream</span></li>
+      <li style="--i: 1"><b>YOLO-World</b><span>Finds the objects your words describe</span></li>
+      <li style="--i: 2"><b>ByteTrack</b><span>Follows each object from frame to frame</span></li>
+      <li class="key" style="--i: 3"><b>Fast rules</b><span>Check distance, movement and time on every frame</span></li>
+      <li style="--i: 4"><b>VLM check</b><span>A vision model takes a second look at each match</span></li>
+      <li style="--i: 5"><b>Timestamps</b><span>When it started and ended, with a snapshot</span></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Why I built it this way</h2>
+    <div class="points">
+      <div><h3>The video never waits for the AI</h3><p>Local rules handle each frame in about 25 ms. Questions for the vision model go to a background queue, so a slow reply never holds up the video.</p></div>
+      <div><h3>A failed check never loses a match</h3><p>If the vision model times out, refuses or runs out of budget, the match is kept and marked as unverified.</p></div>
+      <div><h3>Every run has a spending limit</h3><p>Before each call, QWERTY sets aside the most it could cost. If that would pass the limit, $2 by default, the call is not made.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Results</h2>
+    <div class="results">
+      <div class="chart bars"><p>False alarms per hour, normal driving, 50 clips</p><dl><dt>Collision rule</dt><dd><span class="bar" style="--share: 1.0" aria-hidden="true"></span>458</dd><dt>Crash model</dt><dd class="good"><span class="bar" style="--share: 0.194" aria-hidden="true"></span>89</dd></dl></div>
+      <dl class="facts">
+        <div><dt>6 of 6</dt><dd>incidents found in 8 fixed-camera clips, with one false alarm</dd></div>
+        <div><dt>30 fps</dt><dd>at 1080p on a laptop GPU with 4 GB of memory</dd></div>
+        <div><dt>13 of 13</dt><dd>test crashes involving the camera car found by the new crash model. The rule found 5</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section>
+    <h2>What it cannot do yet</h2>
+    <ul class="limits">
+      <li>Dashcam search still raises too many false alarms to run unattended. Every alarm needs a person to look at it.</li>
+      <li>The crash model misses most crashes between other cars.</li>
+      <li>Distance estimates are unreliable beyond about 50 m.</li>
+      <li>The fixed-camera test is small, at 8 clips.</li>
+    </ul>
+  </section>
+  </main>
+
+<footer>
+  <div class="page">
+    <a href="aura.html">Next project: Aura</a>
+    <nav aria-label="Contact"><a href="https://drive.google.com/file/d/1eyxDJopOHC9DsTg4Q47BpZaAvSXJ8CPz/view?usp=drivesdk">Resume</a><a href="mailto:abufahad.sts@gmail.com">Email</a></nav>
+  </div>
+</footer>
+</body>
+</html>
