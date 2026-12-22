@@ -103,7 +103,7 @@ section { margin-top: 112px; }
 .path li { height: 66px; }
 .path h3, .ranks dt { font-size: 18px; line-height: 1.3; font-weight: 600; }
 .path .row { display: flex; justify-content: space-between; gap: 12px; }
-.path .row span { color: var(--muted); font-size: 15px; }
+.path .row span { color: var(--muted); font-size: 15px; white-space: nowrap; }
 .path p { color: var(--muted); font-size: 15px; line-height: 1.5; }
 .path .lit { stroke-dasharray: 1 2; stroke-dashoffset: 0; transition: stroke-dashoffset var(--for) linear var(--at); }
 .path .point { transition: opacity 0.25s var(--at); }
