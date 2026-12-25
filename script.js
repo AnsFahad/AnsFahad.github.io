@@ -112,3 +112,16 @@ if (title && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
   new ResizeObserver(size).observe(svg);
   setTimeout(() => pluck(0.06, -4), 500); // one ripple on arrival, so people see that it moves
 }
+
+// A recorded walkthrough: Loom's player loads only when someone presses play, so the page stays fast.
+for (const link of document.querySelectorAll(".video[data-embed]")) {
+  link.addEventListener("click", (e) => {
+    e.preventDefault();
+    const player = document.createElement("iframe");
+    player.src = link.dataset.embed;
+    player.title = "Video: " + link.querySelector("img").alt;
+    player.allow = "autoplay; fullscreen; picture-in-picture";
+    player.allowFullscreen = true;
+    link.replaceWith(player);
+  });
+}
